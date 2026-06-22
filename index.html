@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Back in Shape">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230f766e'/%3E%3Ctext x='90' y='122' font-size='96' text-anchor='middle' fill='white' font-family='Arial'%3E%F0%9F%92%AA%3C/text%3E%3C/svg%3E">
+<title>Back in Shape</title>
+<style>
+  :root{
+    --bg:#f4f5f3; --card:#ffffff; --ink:#1a1d1c; --muted:#6b716e;
+    --line:#e4e7e4; --accent:#0f766e; --accent-soft:#d6f0ec; --rep:#0c5e57;
+    --warm:#9a6a00; --warm-soft:#fbeecb;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#0e1211; --card:#171c1b; --ink:#e9efed; --muted:#9aa3a0;
+      --line:#2a3230; --accent:#2dd4bf; --accent-soft:#0f2e2a; --rep:#5eead4;
+      --warm:#e9b949; --warm-soft:#2a2410; }
+  }
+  body.mags{ --accent:#b8456e; --accent-soft:#f7dbe6; --rep:#8f2f54; }
+  @media (prefers-color-scheme: dark){ body.mags{ --accent:#f3a3c0; --accent-soft:#3a1322; --rep:#f7b9d0; } }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;line-height:1.5;padding-bottom:40px}
+
+  /* chooser */
+  #chooser{min-height:100vh;display:flex;flex-direction:column;justify-content:center;
+    gap:16px;padding:32px 20px calc(40px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto}
+  #chooser .brand{text-align:center;margin-bottom:8px}
+  #chooser .brand .em{font-size:40px}
+  #chooser .brand h1{font-size:26px;font-weight:700;margin-top:6px}
+  #chooser .brand p{color:var(--muted);font-size:14px;margin-top:4px}
+  .who{display:flex;align-items:center;gap:16px;background:var(--card);border:1px solid var(--line);
+    border-left:6px solid var(--c);border-radius:16px;padding:18px 18px;cursor:pointer;text-align:left;width:100%}
+  .who:active{transform:scale(.99)}
+  .who .av{flex:0 0 auto;width:54px;height:54px;border-radius:50%;background:var(--c);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700}
+  .who h2{font-size:20px;font-weight:700}
+  .who p{color:var(--muted);font-size:13.5px;margin-top:2px}
+  .who .go{margin-left:auto;color:var(--c);font-size:22px;font-weight:700}
+
+  /* plan view */
+  #app{display:none}
+  header{position:sticky;top:0;z-index:10;background:var(--accent);color:#fff;
+    padding:calc(env(safe-area-inset-top) + 12px) 14px 12px}
+  .h-row{display:flex;align-items:center;gap:8px}
+  .back{background:rgba(255,255,255,.18);border:none;color:#fff;border-radius:20px;
+    padding:7px 12px;font-size:14px;font-weight:600;cursor:pointer}
+  .h-row h1{font-size:18px;font-weight:700;flex:1;text-align:center}
+  .info-btn{background:rgba(255,255,255,.18);border:none;color:#fff;width:34px;height:34px;
+    border-radius:50%;font-size:16px;font-weight:700;cursor:pointer}
+  .weeks{display:flex;gap:6px;margin-top:12px}
+  .weeks button{flex:1;border:1.5px solid rgba(255,255,255,.45);background:transparent;color:#fff;
+    padding:8px 0;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer}
+  .weeks button.on{background:#fff;color:var(--accent);border-color:#fff}
+  .days{position:sticky;top:0;z-index:9;display:flex;gap:6px;overflow-x:auto;
+    padding:10px 12px;background:var(--bg);border-bottom:1px solid var(--line)}
+  .days button{flex:0 0 auto;min-width:58px;border:1px solid var(--line);background:var(--card);
+    color:var(--ink);padding:8px 12px;border-radius:12px;font-size:14px;font-weight:600;cursor:pointer}
+  .days button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .days button small{display:block;font-size:10px;font-weight:500;opacity:.7}
+  main{padding:14px 14px 0;max-width:560px;margin:0 auto}
+  .banner{background:var(--warm-soft);color:var(--warm);border-radius:12px;padding:10px 14px;
+    font-size:14px;margin-bottom:12px;font-weight:600}
+  .daytitle{margin:4px 2px 14px}
+  .daytitle h2{font-size:22px;font-weight:700}
+  .daytitle .sub{color:var(--muted);font-size:14px;margin-top:2px}
+  .sec{margin-bottom:20px}
+  .sec-h{display:flex;align-items:baseline;justify-content:space-between;margin:0 2px 8px}
+  .sec-h h3{font-size:13px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--accent)}
+  .sec-h span{font-size:12px;color:var(--muted)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .ex{padding:13px 14px;border-bottom:1px solid var(--line)}
+  .ex:last-child{border-bottom:none}
+  .ex-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+  .ex-name{font-size:16px;font-weight:600}
+  .rep{flex:0 0 auto;font-size:17px;font-weight:700;color:var(--rep);text-align:right;white-space:nowrap}
+  .rep.fixed{color:var(--ink)} .rep.skip{color:var(--muted);font-size:13px;font-weight:600}
+  .cue{color:var(--muted);font-size:13px;margin-top:3px;max-width:78%}
+  .demo{display:inline-block;margin-top:7px;font-size:13px;font-weight:600;color:var(--accent);text-decoration:none}
+  .demo:after{content:" ›"}
+  .opt{margin-bottom:16px}
+  .opt-h{font-weight:700;font-size:15px;margin:0 2px 4px}
+  .opt-note{color:var(--muted);font-size:13px;margin:0 2px 8px}
+  .pick{text-align:center;color:var(--muted);font-size:13px;font-weight:600;margin:0 0 10px}
+  .foot{color:var(--muted);font-size:12.5px;text-align:center;padding:6px 18px 0;line-height:1.6}
+  .overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;z-index:20}
+  .overlay.show{display:flex}
+  .sheet{background:var(--card);width:100%;max-width:560px;margin:0 auto;border-radius:18px 18px 0 0;
+    padding:18px 18px calc(env(safe-area-inset-bottom) + 22px);max-height:84vh;overflow:auto}
+  .sheet h3{font-size:18px;margin-bottom:10px}
+  .sheet p{font-size:14px;margin-bottom:10px} .sheet b{color:var(--accent)}
+  .sheet .close{float:right;border:none;background:var(--line);color:var(--ink);
+    width:30px;height:30px;border-radius:50%;font-size:15px;cursor:pointer}
+</style>
+</head>
+<body>
+
+<div id="chooser">
+  <div class="brand"><div class="em">💪</div><h1>Back in Shape</h1><p>Pick whose plan to open</p></div>
+  <button class="who" style="--c:#0f766e" onclick="pick('albert')">
+    <div class="av">A</div><div><h2>Albert</h2><p>Strength &amp; cardio · 4 weeks</p></div><div class="go">›</div>
+  </button>
+  <button class="who" style="--c:#b8456e" onclick="pick('mags')">
+    <div class="av">M</div><div><h2>Mags</h2><p>Gentle, back-safe start · 4 weeks</p></div><div class="go">›</div>
+  </button>
+</div>
+
+<div id="app">
+  <header>
+    <div class="h-row">
+      <button class="back" onclick="home()">‹ Switch</button>
+      <h1 id="who-name">—</h1>
+      <button class="info-btn" onclick="openInfo()">i</button>
+    </div>
+    <div class="weeks" id="weeks"></div>
+  </header>
+  <div class="days" id="days"></div>
+  <main>
+    <div id="banner"></div>
+    <div id="content"></div>
+    <p class="foot" id="foot"></p>
+  </main>
+</div>
+
+<div class="overlay" id="overlay" onclick="if(event.target===this)closeInfo()">
+  <div class="sheet"><button class="close" onclick="closeInfo()">✕</button><div id="info-body"></div></div>
+</div>
+
+<script>
+const U={
+ nhsWarm:"https://www.nhs.uk/live-well/exercise/how-to-warm-up-before-exercising/",
+ hvWarm:"https://www.health.harvard.edu/healthbeat/how-to-properly-warm-up-before-a-body-weight-workout",
+ hvSpine:"https://www.health.harvard.edu/healthy-aging-and-longevity/three-moves-for-better-spine-health",
+ hvSpine2:"https://www.health.harvard.edu/staying-healthy/three-moves-for-better-spine-health",
+ mcSquat:"https://www.mayoclinic.org/healthy-lifestyle/fitness/multimedia/squat/vid-20084663",
+ hlDyn:"https://www.healthline.com/health/exercise-fitness/dynamic-stretching",
+ mcStretch:"https://www.mayoclinic.org/healthy-lifestyle/fitness/in-depth/stretching/art-20546848",
+ mcHam:"https://www.mayoclinic.org/diseases-conditions/hamstring-injury/multimedia/hamstring-stretch/img-20006930",
+ hvHip:"https://www.health.harvard.edu/healthy-aging-and-longevity/do-you-spend-most-of-your-day-sitting-these-hip-flexor-stretches-are-for-you",
+ hlPush:"https://www.healthline.com/health/push-ups-for-beginners",
+ hlWide:"https://www.healthline.com/health/exercise-fitness/wide-pushups",
+ hlDiamond:"https://www.healthline.com/health/fitness-exercise/push-ups-for-triceps",
+ hvPlank:"https://www.health.harvard.edu/heart-health/move-of-the-month-modified-front-plank",
+ hvDeadbug:"https://www.health.harvard.edu/exercise-and-fitness/the-many-benefits-of-the-dead-bug",
+ mcBridge:"https://www.mayoclinic.org/healthy-lifestyle/labor-and-delivery/multimedia/bridge-exercise/img-20006409",
+ nhsC25k:"https://www.nhs.uk/better-health/get-active/get-running-with-couch-to-5k/couch-to-5k-running-plan/",
+ hlMtn:"https://www.healthline.com/health/fitness/what-do-mountain-climbers-work",
+ mcLunge:"https://www.mayoclinic.org/healthy-lifestyle/fitness/multimedia/lunge/vid-20084662",
+ hvCore:"https://www.health.harvard.edu/healthy-aging-and-longevity/the-best-core-exercises-for-older-adults",
+ hvHiit:"https://www.health.harvard.edu/exercise-and-fitness/an-easy-hiit-home-workout-for-older-adults",
+ hlIso:"https://www.healthline.com/health/fitness-exercise/isometric-exercises",
+ mcCalf:"https://www.mayoclinic.org/healthy-lifestyle/fitness/multimedia/calf-raise/vid-20084681",
+ hlSuper:"https://www.healthline.com/health/fitness/superman-exercise",
+ hlBird:"https://www.healthline.com/health/bird-dog-exercise",
+ hlCrunch:"https://www.healthline.com/health/exercise-fitness/how-to-do-crunches",
+ mcPelvic:"https://www.mayoclinic.org/healthy-lifestyle/labor-and-delivery/multimedia/pelvic-tilt-exercise/img-20006410",
+ hlLowback:"https://www.healthline.com/nutrition/stretches-for-lower-back-pain",
+ hlWall:"https://www.healthline.com/health/fitness-exercise/wall-pushups",
+ mcModPush:"https://www.mayoclinic.org/healthy-lifestyle/fitness/multimedia/modified-pushup/vid-20084674",
+ hvSkip:"https://www.health.harvard.edu/staying-healthy/want-a-stronger-core-skip-the-sit-ups",
+ nhsBack:"https://www.nhs.uk/conditions/back-pain/",
+ nhsWalk:"https://www.nhs.uk/live-well/exercise/walking-for-health/",
+ hvChair:"https://www.health.harvard.edu/heart-health/move-of-the-month-chair-stand",
+ hlSidePlank:"https://www.healthline.com/health/side-plank",
+ hlLowback2:"https://www.healthline.com/health/lower-back-stretches",
+ mcChilds:"https://www.mayoclinic.org/healthy-lifestyle/stress-management/multimedia/childs-pose/vid-20453580",
+ hlChest:"https://www.healthline.com/health/fitness-exercise/pectoral-chest-stretch"
+};
+
+const PLANS={
+ albert:{ name:"Albert", tag:"Strength & cardio",
+  warmup:[
+   {n:"Marching on the spot",r:"60s",d:U.nhsWarm},
+   {n:"Arm circles & shoulder rolls",r:"20s each way",d:U.hvWarm},
+   {n:"Cat-Cow",r:"8 cycles",d:U.hvSpine},
+   {n:"Bodyweight squats (easy)",r:"10 reps",d:U.mcSquat},
+   {n:"Dynamic leg & hip swings",r:"10 each leg",d:U.hlDyn}],
+  cooldown:[
+   {n:"Chest / doorway stretch",r:"30s each side",d:U.mcStretch},
+   {n:"Standing hamstring fold",r:"30–40s",d:U.mcHam},
+   {n:"Kneeling hip-flexor stretch",r:"30s each side",d:U.hvHip},
+   {n:"Standing quad stretch",r:"30s each side",d:U.mcStretch},
+   {n:"Child's pose",r:"45s",d:U.mcStretch},
+   {n:"Seated spinal twist",r:"30s each side",d:U.hvSpine}],
+  days:{
+   Mon:{title:"Strength A — Chest & Pushing",time:"≈45 min",kind:"strength",main:[
+    {n:"Standard push-up",c:"Straight body; chest near floor; elbows ~45°. Knees when you tire.",d:U.hlPush,w:["3×8","3×10 full","3×8 full","3×10"]},
+    {n:"Wide push-up",c:"Hands wider than shoulders — more chest. Knees ok.",d:U.hlWide,w:["2×8","3×8","3×10","3×12"]},
+    {n:"Diamond push-up",c:"Hands together under chest — triceps. Knees ok to start.",d:U.hlDiamond,w:["2×6 (knees)","2×8","3×8","3×10"]},
+    {n:"Forearm plank",c:"One straight line head-to-heels; brace belly & glutes.",d:U.hvPlank,w:["3×20s","3×30s","3×40s","3×45s"]},
+    {n:"Dead bug",c:"Low back pressed to floor; slow, opposite arm/leg.",d:U.hvDeadbug,w:["2×8/side","3×8/side","3×10/side","3×12/side"]},
+    {n:"Glute bridge",c:"Drive through heels; squeeze glutes; ribs down.",d:U.mcBridge,w:["2×12","2×15","3×12","3×15"]}]},
+   Tue:{title:"Cardio — pick ONE",time:"≈45 min",kind:"cardio",options:[
+    {h:"Option A — Jog at your spot (~30 min)",note:"5 min easy walk to warm in, then the intervals, then 5 min easy walk to finish.",items:[
+     {n:"Easy walk (warm-in + cool-out)",c:"About 5 minutes at each end.",d:U.nhsC25k,w:["10 min","10 min","10 min","10 min"]},
+     {n:"Jog (hard) interval",c:"Jog or brisk effort; talk-test hard. Build gradually.",d:U.nhsC25k,w:["30s ×8","45s ×8","60s ×9","60s ×10"]},
+     {n:"Easy walk/jog between each",c:"Full recovery; relaxed breathing.",d:U.nhsC25k,w:["90s","80s","75s","75s"]}]},
+    {h:"Option B — Low-impact HIIT (~30 min)",note:"5 min easy march, then the circuit (40s work / 20s easy each station, rest 1 min, repeat for the rounds), then 5 min easy march. No jumping.",items:[
+     {n:"Bodyweight squats",c:"Controlled, brisk, comfortable depth.",d:U.mcSquat,w:["40s","40s","40s","40s"]},
+     {n:"Push-ups (knees ok)",c:"Steady reps, good form.",d:U.hlPush,w:["40s","40s","40s","40s"]},
+     {n:"Mountain climbers",c:"Hips low and level; controlled pace.",d:U.hlMtn,w:["40s","40s","40s","40s"]},
+     {n:"Reverse lunges (alternating)",c:"Step back; tall torso; chair for balance.",d:U.mcLunge,w:["40s","40s","40s","40s"]},
+     {n:"Standing knee-to-elbow",c:"Knee up to opposite elbow; gentle twist.",d:U.hvCore,w:["40s","40s","40s","40s"]},
+     {n:"Rounds (+5 min easy march each end)",c:"Rest 1 min between rounds; the march bookends bring it to ~30 min.",d:U.hvHiit,w:["3","3","4","4"]}]}]},
+   Wed:{title:"Strength B — Legs & Back",time:"≈45 min",kind:"strength",main:[
+    {n:"Bodyweight squat",c:"Hips back and down; chest up; drive through heels.",d:U.mcSquat,w:["3×10","3×15","3×18","3×20"]},
+    {n:"Reverse lunge",c:"Step back; front shin vertical; chair for balance.",d:U.mcLunge,w:["2×6/leg","3×8/leg","3×10/leg","3×12/leg"]},
+    {n:"Glute bridge",c:"Squeeze glutes hard; pause at the top.",d:U.mcBridge,w:["3×12","3×15","3×18","3×20"]},
+    {n:"Wall sit",c:"Thighs ~parallel; knees over ankles; keep breathing.",d:U.hlIso,w:["3×20s","3×30s","3×40s","3×45s"]},
+    {n:"Calf raise",c:"Rise high onto toes; lower slowly; wall for balance.",d:U.mcCalf,w:["2×15","3×15","3×20","3×20"]},
+    {n:"Superman",c:"Lift arms, chest and legs gently; neck neutral.",d:U.hlSuper,w:["2×10","3×10","3×12","3×12"]},
+    {n:"Bird dog",c:"Opposite arm/leg; hips level; reach long.",d:U.hlBird,w:["2×8/side","3×8/side","3×10/side","3×10/side"]}]},
+   Thu:{title:"Cardio — pick ONE",time:"≈45 min",kind:"cardio",note:"A good rhythm: jog one cardio day, HIIT the other.",options:[
+    {h:"Option A — Steady jog / walk (~30 min)",note:"Conversational but working; start and finish easy, build to mostly jog.",items:[
+     {n:"Continuous easy–moderate effort",c:"Walk/jog building to mostly jog.",d:U.nhsC25k,w:["26 min","28 min","30 min","32 min"]}]},
+    {h:"Option B — Low-impact HIIT (~30 min)",note:"5 min easy march, the circuit for the rounds shown, then 5 min easy march. Same 40s/20s stations as Tuesday.",items:[
+     {n:"5 stations (as Tue Option B)",c:"Squat, push-up, mountain climber, reverse lunge, knee-to-elbow. 40s on / 20s off.",d:U.hvHiit,w:["40s each","40s each","40s each","40s each"]},
+     {n:"Rounds (+5 min easy march each end)",c:"Rest 1 min between rounds; bookends bring it to ~30 min.",d:U.hvHiit,w:["3","3","4","4"]}]}]},
+   Fri:{title:"Full-body circuit + Core",time:"≈45 min",kind:"strength",note:"Each move in turn, minimal rest, then rest ~90s and repeat.",main:[
+    {n:"Bodyweight squat",c:"Full, controlled reps.",d:U.mcSquat,w:["10","12","15","15"]},
+    {n:"Push-up (knees ok)",c:"Straight body; chest near floor.",d:U.hlPush,w:["8","10","10","12"]},
+    {n:"Reverse lunge",c:"Per leg; tall torso.",d:U.mcLunge,w:["6/leg","8/leg","10/leg","10/leg"]},
+    {n:"Forearm plank",c:"Hold one straight line.",d:U.hvPlank,w:["20s","30s","35s","40s"]},
+    {n:"Mountain climbers",c:"Controlled; hips low.",d:U.hlMtn,w:["20","30","40","40"]},
+    {n:"Superman",c:"Gentle lift; squeeze; lower slow.",d:U.hlSuper,w:["10","12","12","15"]},
+    {n:"Rounds of the circuit",c:"Rest ~90s between rounds.",d:U.hvHiit,w:["2","3","3","4"]}],
+    finisher:"Optional finisher (if time): Hollow hold 2×15–25s, then bicycle crunch 2×16–20 total.",
+    finisherLinks:[["Hollow hold",U.hlCrunch],["Bicycle crunch",U.hvCore]]}},
+  info:[
+   ["How to use this","Each day is self-contained: warm-up, the main work for the week you're in, and cool-down. Tap <b>Demo ›</b> under any move for a short clip on a trusted health site."],
+   ["Reading the numbers","\"3×10\" = 3 sets of 10 reps · \"30s\" = hold/work 30s · \"/leg\" or \"/side\" = that many each side. Rest 45–60s between strength sets."],
+   ["Effort","Strength: stop 2–3 reps short of failure. Cardio: manage short sentences, never gasping. Breathe out on the effort."],
+   ["Warning signs — stop and rest","Chest pain or pressure, unusual breathlessness, dizziness, or joint (not muscle) pain. A gentle walk is a fine substitute on a run-down day."],
+   ["Before you start","Returning after a year off and near 61 — a quick word with your GP first is wise, especially with any heart, blood-pressure, joint or back issues."]],
+  foot:"Stop 2–3 reps short of failure. Talk-test on cardio. After Week 4, restart using your Week-4 numbers as the new Week 1."
+ },
+
+ mags:{ name:"Mags", tag:"Gentle, back-safe start",
+  warmup:[
+   {n:"Marching on the spot (gentle)",r:"45–60s",d:U.nhsWarm},
+   {n:"Shoulder rolls & arm circles",r:"20s each way",d:U.hvWarm},
+   {n:"Pelvic tilts (on your back)",r:"8–10 slow",d:U.mcPelvic},
+   {n:"Cat-Cow (gentle)",r:"8 cycles",d:U.hvSpine2},
+   {n:"Single knee-to-chest (each leg)",r:"3 each side",d:U.hlLowback2}],
+  cooldown:[
+   {n:"Single knee-to-chest",r:"30s each side",d:U.hlLowback2},
+   {n:"Gentle knee rolls (side to side)",r:"5 each side",d:U.hlLowback2},
+   {n:"Child's pose (skip if it pinches)",r:"30–45s",d:U.mcChilds},
+   {n:"Chest / doorway stretch",r:"30s each side",d:U.hlChest},
+   {n:"Supine hamstring stretch",r:"30s each side",d:U.mcHam},
+   {n:"Gentle hip-flexor stretch (supported)",r:"30s each side",d:U.hvHip}],
+  days:{
+   Mon:{title:"Strength A — Upper body + back-safe core",time:"≈45 min",kind:"strength",main:[
+    {n:"Wall push-up",c:"Arm's length from a wall; lean in, nose toward wall; straight, neutral spine.",d:U.hlWall,w:["2×8","3×8","3×12","3×15"]},
+    {n:"Knee push-up (progression)",c:"Knees down, straight line knees-to-head. Only when wall feels easy.",d:U.mcModPush,w:["-","-","2×5","2×8"]},
+    {n:"Glute bridge",c:"On your back, drive through heels, squeeze glutes; great for the back.",d:U.mcBridge,w:["2×10","2×12","3×12","3×15"]},
+    {n:"Dead bug",c:"Press low back gently into the floor the whole time; move slowly.",d:U.hvDeadbug,w:["2×6/side","2×8/side","3×8/side","3×10/side"]},
+    {n:"Bird dog",c:"All fours, opposite arm and leg; hips level, back flat.",d:U.hlBird,w:["2×6/side","2×8/side","3×8/side","3×10/side"]},
+    {n:"Modified curl-up (McGill)",c:"Hands under low back, one knee bent; lift head/shoulders just slightly. No full sit-ups.",d:U.hvSkip,w:["2×5","2×6","3×6","3×8"]}]},
+   Tue:{title:"Gentle cardio — pick ONE",time:"≈45 min",kind:"cardio",options:[
+    {h:"Option A — Brisk walk (~30 min)",note:"About 30 min total, with a few easy minutes at each end. Purposeful pace, still able to chat. Flat ground is kindest to begin with.",items:[
+     {n:"Brisk walk (aim ~30 min)",c:"Tall posture, relaxed shoulders, arms swinging. Start easy, finish easy.",d:U.nhsWalk,w:["25 min","28 min","30 min","32 min"]}]},
+    {h:"Option B — Low-impact veranda circuit (~30 min)",note:"5 min easy march to warm in, then the circuit (40s work / 20s rest each station, rest 1 min, repeat for the rounds), then 5 min easy march. No jumping, no twisting.",items:[
+     {n:"Marching with arm reaches",c:"Lift knees gently, reach arms overhead in rhythm.",d:U.nhsWarm,w:["40s","40s","40s","40s"]},
+     {n:"Sit-to-stand (chair)",c:"Stand tall from a sturdy chair, control the way down.",d:U.hvChair,w:["40s","40s","40s","40s"]},
+     {n:"Side step-outs",c:"Step out and back, side to side; stay upright.",d:U.nhsWarm,w:["40s","40s","40s","40s"]},
+     {n:"Standing knee lifts (gentle)",c:"Alternate lifting each knee to a comfortable height.",d:U.nhsWarm,w:["40s","40s","40s","40s"]},
+     {n:"Rounds (+5 min easy march each end)",c:"Rest 1 min between rounds; the march bookends bring it to ~30 min.",d:U.hvHiit,w:["4","5","5","6"]}]}]},
+   Wed:{title:"Strength B — Lower body & glutes + back care",time:"≈45 min",kind:"strength",main:[
+    {n:"Sit-to-stand (chair)",c:"The safest squat: stand tall, lower under control. Hands on thighs to help.",d:U.hvChair,w:["2×8","2×10","3×10","3×12"]},
+    {n:"Bodyweight squat (to a chair)",c:"Chair behind you for safety; hips back; only as deep as is comfortable.",d:U.mcSquat,w:["2×6","2×8","2×10","3×10"]},
+    {n:"Glute bridge",c:"Squeeze glutes, pause at the top; protects and strengthens the back.",d:U.mcBridge,w:["2×12","3×12","3×15","3×15"]},
+    {n:"Wall sit (shallow)",c:"Slide only partway down; knees over ankles; build the time slowly.",d:U.hlIso,w:["2×10s","2×15s","3×20s","3×25s"]},
+    {n:"Calf raise",c:"Rise onto toes, lower slowly; hold the wall for balance.",d:U.mcCalf,w:["2×12","2×15","3×15","3×15"]},
+    {n:"Bird dog",c:"Opposite arm/leg; keep the back flat and still.",d:U.hlBird,w:["2×6/side","3×6/side","3×8/side","3×10/side"]}]},
+   Thu:{title:"Gentle cardio — pick ONE",time:"≈45 min",kind:"cardio",note:"A nice rhythm: walk one cardio day, veranda circuit the other.",options:[
+    {h:"Option A — Brisk walk (~30 min)",note:"Purposeful pace; start and finish easy; add a gentle slope only when it feels easy.",items:[
+     {n:"Brisk walk (aim ~30 min)",c:"Tall, relaxed, arms swinging.",d:U.nhsWalk,w:["25 min","28 min","30 min","32 min"]}]},
+    {h:"Option B — Low-impact veranda circuit (~30 min)",note:"5 min easy march, the circuit for the rounds shown, then 5 min easy march. Same back-friendly stations as Tuesday.",items:[
+     {n:"4 stations (as Tue Option B)",c:"March + reaches, sit-to-stand, side step-outs, knee lifts. 40s on / 20s off.",d:U.hvHiit,w:["40s each","40s each","40s each","40s each"]},
+     {n:"Rounds (+5 min easy march each end)",c:"Rest 1 min between rounds; bookends bring it to ~30 min.",d:U.hvHiit,w:["4","5","5","6"]}]}]},
+   Fri:{title:"Full-body gentle circuit + core",time:"≈45 min",kind:"strength",note:"Each move in turn, easy pace, rest as needed, then repeat.",main:[
+    {n:"Sit-to-stand (chair)",c:"Tall and controlled.",d:U.hvChair,w:["8","10","10","12"]},
+    {n:"Wall push-up",c:"Neutral spine, nose toward wall.",d:U.hlWall,w:["8","10","12","12"]},
+    {n:"Glute bridge",c:"Squeeze and pause at the top.",d:U.mcBridge,w:["10","12","12","15"]},
+    {n:"Dead bug",c:"Low back pressed down; slow.",d:U.hvDeadbug,w:["6/side","8/side","8/side","10/side"]},
+    {n:"Marching / side step-outs (cardio)",c:"Keep moving, gentle and rhythmic.",d:U.nhsWarm,w:["40s","40s","45s","45s"]},
+    {n:"Bird dog",c:"Opposite arm/leg; hips level.",d:U.hlBird,w:["6/side","8/side","8/side","8/side"]},
+    {n:"Rounds of the circuit",c:"Rest as long as you need between rounds.",d:U.hvHiit,w:["2","2","3","3"]}],
+    finisher:"Optional finisher (if comfortable): Modified curl-up 2×5–8, then side plank from the knees 2×10–15s each side.",
+    finisherLinks:[["Modified curl-up",U.hvSkip],["Side plank (knees)",U.hlSidePlank]]}},
+  info:[
+   ["Your back comes first","With a history of back trouble, see your GP or physiotherapist before starting — ideally have them glance over this plan. <b>The golden rule:</b> movement should never cause sharp or shooting pain. Mild muscle effort is fine; pain that travels down a leg, or sharp back pain, means stop that exercise and check with a professional."],
+   ["Go gently","You're building from a low base, so the early weeks are deliberately easy — that's by design. Keep a tall, neutral spine, brace your tummy lightly before each move, breathe out on the effort, and rest as long as you need."],
+   ["Reading the numbers","\"3×10\" = 3 sets of 10 reps · \"20s\" = hold/work 20s · \"/side\" = that many each side. A sturdy, non-wheeled chair is used for balance on some moves."],
+   ["Back care","No sit-ups, no toe-touches with a rounded back, no twisting under effort — none are in this plan. Stop and seek advice for sharp back pain, or any pain, numbness or tingling that travels into the buttock or leg. On a stiff or flare-up day, a gentle walk plus the warm-up alone is a perfectly good session."]],
+  foot:"The golden rule: never push into sharp pain. Go gently — steady beats sore. After Week 4, repeat using your Week-4 numbers as the new start."
+ }
+};
+
+const ORDER=["Mon","Tue","Wed","Thu","Fri"];
+const FULL={Mon:"Monday",Tue:"Tuesday",Wed:"Wednesday",Thu:"Thursday",Fri:"Friday"};
+const jsDay=new Date().getDay();
+const todayKey=ORDER[jsDay-1]||null;
+let person=null, week=1, day=todayKey||"Mon";
+
+function el(t,c,h){const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e;}
+function esc(s){return (s+'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));}
+function P(){return PLANS[person];}
+
+function pick(p){
+  person=p;
+  document.body.classList.toggle('mags',p==='mags');
+  let w=parseInt(localStorage.getItem('bis_week_'+p)||'1',10); week=(w>=1&&w<=4)?w:1;
+  day=todayKey||"Mon";
+  document.getElementById('chooser').style.display='none';
+  document.getElementById('app').style.display='block';
+  document.getElementById('who-name').textContent=P().name+" · "+P().tag;
+  document.getElementById('foot').textContent=P().foot;
+  renderWeeks();renderDays();renderDay();
+  window.scrollTo(0,0);
+}
+function home(){
+  person=null;document.body.classList.remove('mags');
+  document.getElementById('app').style.display='none';
+  document.getElementById('chooser').style.display='flex';
+  window.scrollTo(0,0);
+}
+function renderWeeks(){
+  const w=document.getElementById('weeks');w.innerHTML='';
+  for(let i=1;i<=4;i++){const b=el('button',i===week?'on':'',"Week "+i);
+    b.onclick=()=>{week=i;localStorage.setItem('bis_week_'+person,i);renderWeeks();renderDay();};w.appendChild(b);}
+}
+function renderDays(){
+  const d=document.getElementById('days');d.innerHTML='';
+  ORDER.forEach(k=>{const b=el('button',k===day?'on':'',FULL[k].slice(0,3)+(k===todayKey?'<small>today</small>':'<small>&nbsp;</small>'));
+    b.onclick=()=>{day=k;renderDays();renderDay();window.scrollTo({top:0,behavior:'smooth'});};d.appendChild(b);});
+}
+function exRow(it,fixed){
+  const row=el('div','ex');const top=el('div','ex-top');
+  top.appendChild(el('div','ex-name',esc(it.n)));
+  let rep=fixed?it.r:it.w[week-1], cls='rep'+(fixed?' fixed':'');
+  if(rep==='-'){rep='— skip this week';cls='rep skip';}
+  top.appendChild(el('div',cls,esc(rep)));row.appendChild(top);
+  if(it.c)row.appendChild(el('div','cue',esc(it.c)));
+  if(it.d){const a=el('a','demo','Demo');a.href=it.d;a.target='_blank';a.rel='noopener';row.appendChild(a);}
+  return row;
+}
+function section(label,meta,items,fixed){
+  const s=el('div','sec');const h=el('div','sec-h');h.appendChild(el('h3',null,label));if(meta)h.appendChild(el('span',null,meta));
+  s.appendChild(h);const card=el('div','card');items.forEach(it=>card.appendChild(exRow(it,fixed)));s.appendChild(card);return s;
+}
+function renderDay(){
+  const D=P().days[day],c=document.getElementById('content');c.innerHTML='';
+  const b=document.getElementById('banner');
+  if(!todayKey){b.innerHTML='🌿 Today is a rest day — a gentle walk is perfect. Browse any day below.';b.style.display='block';}
+  else if(day===todayKey){b.innerHTML="Today — "+(person==='mags'?"gently does it. 🌿":"let's go. 💪");b.style.display='block';}
+  else b.style.display='none';
+  const t=el('div','daytitle');t.appendChild(el('h2',null,FULL[day]));
+  t.appendChild(el('div','sub',esc(D.title)+' · '+esc(D.time)+' · Week '+week));c.appendChild(t);
+  c.appendChild(section('Warm-up','easy pace, no pain',P().warmup,true));
+  if(D.kind==='cardio'){
+    c.appendChild(el('p','pick','MAIN WORK — pick ONE option'));
+    if(D.note)c.appendChild(el('p','opt-note',esc(D.note)));
+    D.options.forEach(o=>{const wrap=el('div','opt');wrap.appendChild(el('div','opt-h',esc(o.h)));
+      if(o.note)wrap.appendChild(el('div','opt-note',esc(o.note)));
+      const card=el('div','card');o.items.forEach(it=>card.appendChild(exRow(it,false)));wrap.appendChild(card);c.appendChild(wrap);});
+  }else{
+    c.appendChild(section('Main work',D.note?esc(D.note):'rest between sets',D.main,false));
+    if(D.finisher){const f=el('div','sec');f.appendChild(el('div','opt-note',esc(D.finisher)));
+      if(D.finisherLinks){const p=el('div',null,null);p.style.margin='2px';
+        D.finisherLinks.forEach(([nm,u])=>{const a=el('a','demo',nm+' demo');a.href=u;a.target='_blank';a.rel='noopener';a.style.marginRight='16px';p.appendChild(a);});f.appendChild(p);}
+      c.appendChild(f);}
+  }
+  c.appendChild(section('Cool-down','hold each, never force',P().cooldown,true));
+}
+function openInfo(){
+  const body=document.getElementById('info-body');body.innerHTML='<button class="close" onclick="closeInfo()">✕</button>';
+  P().info.forEach(([h,p])=>{body.insertAdjacentHTML('beforeend','<h3>'+h+'</h3><p>'+p+'</p>');});
+  document.getElementById('overlay').classList.add('show');
+}
+function closeInfo(){document.getElementById('overlay').classList.remove('show');}
+</script>
+</body>
+</html>
